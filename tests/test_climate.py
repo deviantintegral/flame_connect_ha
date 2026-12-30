@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import importlib
 from unittest.mock import AsyncMock, patch
 
 from flameconnect import FireOverview, HeatControl, HeatModeParam, HeatParam, HeatStatus, TempUnit, TempUnitParam
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.flameconnect import climate
 from homeassistant.components.climate.const import HVACMode
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 
 
 async def _setup_integration(
@@ -43,6 +47,38 @@ async def test_climate_state(
     assert state.state == HVACMode.HEAT
     assert state.attributes["preset_mode"] == "normal"
     assert state.attributes["temperature"] == 22.0
+
+
+async def test_setup_logs_no_deprecation_warnings(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_flameconnect_client: AsyncMock,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test setup uses no entity or device info API that Home Assistant deprecated.
+
+    Home Assistant logs these warnings from 2026.11 (climate) and 2026.12
+    (device info); older versions log nothing either way.
+    """
+    # The climate warning is logged when the class is defined, so define it again.
+    importlib.reload(climate)
+
+    await _setup_integration(hass, config_entry, mock_flameconnect_client)
+
+    assert hass.states.get("climate.living_room") is not None
+    assert "will stop working in Home Assistant" not in caplog.text
+
+
+async def test_device_software_version(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_flameconnect_client: AsyncMock,
+) -> None:
+    """Test the device is registered with the fireplace's software version."""
+    await _setup_integration(hass, config_entry, mock_flameconnect_client)
+
+    [device] = dr.async_entries_for_config_entry(dr.async_get(hass), config_entry.entry_id)
+    assert device.sw_version == "UI:1.2.3 Ctrl:4.5.6 Relay:7.8.9"
 
 
 async def test_set_temperature(

@@ -53,6 +53,11 @@ async def async_setup_entry(
 class FlameConnectClimate(FlameConnectEntity, ClimateEntity):
     """Climate entity for a FlameConnect fireplace with heat capability."""
 
+    # Home Assistant 2026.11 renamed the temperature members to native_* and stops
+    # reading the old names in 2027.11. Older releases only read the old names, so
+    # provide both; the native ones win where they are supported. The old names can
+    # go once the minimum version in hacs.json is 2026.11 or later.
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = ClimateEntityFeature.TARGET_TEMPERATURE | ClimateEntityFeature.PRESET_MODE
     _attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
@@ -103,7 +108,7 @@ class FlameConnectClimate(FlameConnectEntity, ClimateEntity):
         return heat.heat_mode.name.lower()
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the target temperature in Celsius.
 
         The device always stores the setpoint in Celsius on the wire; the
@@ -117,9 +122,9 @@ class FlameConnectClimate(FlameConnectEntity, ClimateEntity):
         return heat.setpoint_temperature
 
     @property
-    def current_temperature(self) -> float | None:
-        """Return the current temperature (not available from API)."""
-        return None
+    def target_temperature(self) -> float | None:
+        """Return the target temperature for Home Assistant before 2026.11."""
+        return self.native_target_temperature
 
     async def async_set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Set the HVAC mode (heat or off)."""
