@@ -33,6 +33,16 @@ Platform | Description
 `sensor` | Connection state, software version, error codes (diagnostic, disabled by default)
 `button` | Refresh data on demand
 
+## Tested Devices
+
+The following fireplaces have been reported to work with this integration:
+
+Brand | Model | Type shown in Home Assistant
+-- | -- | --
+Dimplex | XLF6017-XD | Optiflame V2
+
+Using a different fireplace? Please open a pull request to add it.
+
 ## Installation
 
 ### HACS (Recommended)
