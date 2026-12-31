@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.4](https://github.com/deviantintegral/flame_connect_ha/compare/v0.3.3...v0.3.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* stop using APIs deprecated in Home Assistant 2026.11 and 2026.12 ([#241](https://github.com/deviantintegral/flame_connect_ha/issues/241)) ([@bob-laz](https://github.com/bob-laz)) ([fb05285](https://github.com/deviantintegral/flame_connect_ha/commit/fb05285eb0f0993312c5b1b5dc361fe841e2524e))
+
 ## [0.3.3](https://github.com/deviantintegral/flame_connect_ha/compare/v0.3.2...v0.3.3) (2026-09-11)
 
 
