@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from custom_components.flameconnect.const import DOMAIN
 from flameconnect import SoftwareVersionParam
@@ -50,21 +50,24 @@ class FlameConnectEntity(CoordinatorEntity["FlameConnectDataUpdateCoordinator"])
     @property
     def device_info(self) -> DeviceInfo:
         """Return device info for this fireplace."""
-        info = DeviceInfo(
+        # Home Assistant 2026.12 deprecates changing a DeviceInfo like a dict, so
+        # collect the optional fields first and build it in one go.
+        fields: dict[str, Any] = {}
+        sw = self._get_param(SoftwareVersionParam)
+        if sw is not None:
+            fields["sw_version"] = (
+                f"UI:{sw.ui_major}.{sw.ui_minor}.{sw.ui_test} "
+                f"Ctrl:{sw.control_major}.{sw.control_minor}.{sw.control_test} "
+                f"Relay:{sw.relay_major}.{sw.relay_minor}.{sw.relay_test}"
+            )
+        return DeviceInfo(
             identifiers={(DOMAIN, self._fire_id)},
             name=self._fire.friendly_name,
             manufacturer=self._fire.brand,
             model=self._fire.product_type,
             model_id=self._fire.product_model,
+            **fields,
         )
-        sw = self._get_param(SoftwareVersionParam)
-        if sw is not None:
-            info["sw_version"] = (
-                f"UI:{sw.ui_major}.{sw.ui_minor}.{sw.ui_test} "
-                f"Ctrl:{sw.control_major}.{sw.control_minor}.{sw.control_test} "
-                f"Relay:{sw.relay_major}.{sw.relay_minor}.{sw.relay_test}"
-            )
-        return info
 
     def _get_param(self, param_type: type[_T]) -> _T | None:
         """Extract a parameter of the given type from coordinator data.
